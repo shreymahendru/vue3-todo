@@ -5,18 +5,50 @@ import { ApplicationException } from "@nivinjoseph/n-exception";
 import { computed, getCurrentInstance, inject, onBeforeMount, onBeforeUnmount, onMounted, onUnmounted, ref, type ComputedRef, type Ref } from "vue";
 import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute, type RouteLocation } from "vue-router";
 import { PageViewModel } from "./page-view-model";
+import type { BaseViewModel } from "./base-view-model";
+import type { ComponentViewModel } from "./component-view-model";
 
 
 
 export function userLegacyPageVm<T extends PageViewModel>(vmName: string): Ref<T>
 {
     const scope = inject(InjectionSymbols.scope)!
-    const currentRoute = useRoute()
     const vm = scope.resolve<T>(vmName);
 
-    const instance = getCurrentInstance()
+    configureVmProperties(vm);
+
+    const vmRef = ref(vm) as Ref<T>;
+
+    configureComponentLifecycleHooks(vmRef, true);
+
+    return vmRef;
+}
 
 
+export function useLegacyComponentVm<T extends ComponentViewModel>(
+    vmName: string,
+    props: Record<string, any>,
+    emit: (...args: any[]) => void
+)
+{
+    const scope = inject(InjectionSymbols.scope)!
+    const vm = scope.resolve<T>(vmName);
+
+    (vm as any)["$emit"] = emit;
+    (vm as any)["$props"] = props;
+
+    configureVmProperties(vm);
+
+    const vmRef = ref(vm) as Ref<T>;
+
+    configureComponentLifecycleHooks(vmRef, false);
+
+    return vmRef;
+}
+
+
+function configureVmProperties<T extends BaseViewModel>(vm: T)
+{
     // Step 1: Convert all private this to a ref
     const allProperties = Utilities.getPropertyInfos(vm);
     const privateProperties = allProperties.where(t => t.isPrivate)
@@ -80,19 +112,14 @@ export function userLegacyPageVm<T extends PageViewModel>(vmName: string): Ref<T
             configurable: true
         });
     });
+}
 
-    // Wrap the VM in a ref so the template can access it
-    const vmRef = ref(vm) as Ref<T>;
-
+function configureComponentLifecycleHooks<T extends BaseViewModel>(vmRef: Ref<T>, isPage: boolean)
+{
     // FIXME: this is a place holder.
-    const getRouteArgs = (route: RouteLocation) =>
-    {
-        const pathParamValues = Object.values(route.params);
-        const queryParamValues = Object.values(route.query);
 
-        return [...pathParamValues, ...queryParamValues];
-    }
-
+    const currentRoute = useRoute();
+    const instance = getCurrentInstance();
 
     onBeforeMount(() =>
     {
@@ -101,11 +128,14 @@ export function userLegacyPageVm<T extends PageViewModel>(vmName: string): Ref<T
             (vmRef.value as any).onCreate();
         }
 
-        // Call onEnter on initial route entry
-        if ((vmRef.value as any).onEnter)
+        if (isPage)
         {
-            const args = getRouteArgs(currentRoute);
-            (vmRef.value as any).onEnter(...args);
+            // Call onEnter on initial route entry
+            if ((vmRef.value as any).onEnter)
+            {
+                const args = Utilities.getRouteArgs(currentRoute);
+                (vmRef.value as any).onEnter(...args);
+            }
         }
     });
 
@@ -133,36 +163,37 @@ export function userLegacyPageVm<T extends PageViewModel>(vmName: string): Ref<T
         }
     })
 
-    onBeforeRouteUpdate((to, from) =>
+    if (isPage)
     {
-        const toArgs = getRouteArgs(to);
-        const fromArgs = getRouteArgs(from)
-
-        if (toArgs.equals(fromArgs))
+        onBeforeRouteUpdate((to, from) =>
         {
-            return
-        }
+            const toArgs = Utilities.getRouteArgs(to);
+            const fromArgs = Utilities.getRouteArgs(from)
 
-        if ((vmRef.value as any).onLeave)
+            if (toArgs.equals(fromArgs))
+            {
+                return
+            }
+
+            if ((vmRef.value as any).onLeave)
+            {
+                (vmRef.value as any).onLeave()
+            }
+
+            if ((vmRef.value as any).onEnter)
+            {
+                (vmRef.value as any).onEnter(...toArgs);
+            }
+        });
+
+        onBeforeRouteLeave(() =>
         {
-            (vmRef.value as any).onLeave()
-        }
-
-        if ((vmRef.value as any).onEnter)
-        {
-            (vmRef.value as any).onEnter(...toArgs);
-        }
-    });
-
-    onBeforeRouteLeave(() =>
-    {
-        if ((vmRef.value as any).onLeave)
-        {
-            (vmRef.value as any).onLeave()
-        }
-    })
-
-    return vmRef;
+            if ((vmRef.value as any).onLeave)
+            {
+                (vmRef.value as any).onLeave()
+            }
+        });
+    }
 }
 
 
@@ -214,6 +245,14 @@ export class Utilities
         given(value, "value").ensureHasValue().ensureIsFunction();
 
         return (<any>value).___$typeName ?? (" " + (<object>value).getTypeName().trim()).substr(1); // Shrey: Safari de-optimization
+    }
+
+    public static getRouteArgs(route: RouteLocation)
+    {
+        const pathParamValues = Object.values(route.params);
+        const queryParamValues = Object.values(route.query);
+
+        return [...pathParamValues, ...queryParamValues];
     }
 }
 

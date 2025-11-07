@@ -10,6 +10,8 @@ import { ListTodosViewModel } from './pages/todos/todo-list-view-model'
 import "@nivinjoseph/n-ext";
 import { ManageTodoViewModel } from './pages/manage-todos/manage-todo-view-model'
 import { DefaultNavigationService } from './legacy/default-navigation-service'
+import { TodoViewModel } from './pages/todos/components/todo-view-model'
+import { SimpleInputViewModel } from './components/simple-input-view-model'
 
 
 
@@ -25,6 +27,8 @@ class Installer implements ComponentInstaller
 
             .registerTransient("ListTodosViewModel", ListTodosViewModel)
             .registerTransient("ManageTodoViewModel", ManageTodoViewModel)
+            .registerTransient("TodoViewModel", TodoViewModel)
+            .registerTransient("SimpleInputViewModel", SimpleInputViewModel)
 
             .registerInstance("NavigationService", new DefaultNavigationService(router))
             ; // installing dependencies, usually used by VMs

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { userLegacyPageVm } from '@/legacy/use-legacy-vm';
 import type { ListTodosViewModel } from './todo-list-view-model';
+import TodoCardVm from './components/TodoCardVm.vue';
 
 
 
@@ -18,9 +19,9 @@ const vm = userLegacyPageVm<ListTodosViewModel>("ListTodosViewModel")
 
         <div class="todo-container">
             <h1>hello?? {{ vm.isChanged }}</h1>
-            <h1 v-for="todo in vm.todos" v-bind:key="todo.id" class="is-white"> {{ todo.title }}</h1>
-            <!-- using the custom component that we builtcd -->
-            <!-- <todo v-for="todo in vm.todos" v-bind:key="todo.id" v-bind:value="todo"></todo> -->
+            <!-- <h1 v-for="todo in vm.todos" v-bind:key="todo.id" class="is-white"> {{ todo.title }}</h1> -->
+            <TodoCardVm :value="todo" v-for="todo in vm.todos" v-bind:key="todo.id">
+            </TodoCardVm>
         </div>
     </div>
 </template>

@@ -30,9 +30,21 @@ export class Routes
     });
 
 
+    public static listTodoVm = defineRoute({
+        name: "todosVm",
+        path: "/todosVm"
+    })
+
+
     public static manageTodo = defineRoute({
         name: "manageTodo",
         path: "/manage/:todoId?",
+        params: {} as { todoId?: string; }
+    });
+
+    public static manageTodoVm = defineRoute({
+        name: "manageTodoVm",
+        path: "/manageTodoVm/:todoId?",
         params: {} as { todoId?: string; }
     });
 

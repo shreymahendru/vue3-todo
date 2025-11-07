@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@nivinjoseph/n-defensive": "^2.0.2",
+    "@nivinjoseph/n-exception": "^2.0.2",
     "@nivinjoseph/n-ject": "^3.0.2",
     "@nivinjoseph/n-util": "^3.0.2",
     "@nivinjoseph/n-validate": "^2.0.1",
@@ -36,6 +37,7 @@
     "npm-run-all2": "^8.0.4",
     "typescript": "~5.9.0",
     "vite": "^7.1.11",
+    "vite-plugin-node-polyfills": "^0.24.0",
     "vite-plugin-vue-devtools": "^8.0.3",
     "vue-tsc": "^3.1.1"
   },

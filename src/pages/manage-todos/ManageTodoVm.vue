@@ -1,0 +1,45 @@
+<script setup lang="ts">
+import { userLegacyPageVm } from '@/legacy/use-legacy-vm';
+import type { ManageTodoViewModel } from './manage-todo-view-model';
+
+const vm = userLegacyPageVm<ManageTodoViewModel>("ManageTodoViewModel")
+
+</script>
+
+
+<template>
+    <div class="manage-todo-view">
+        <h1 class="title">
+            {{ vm.isNew ? "Add" : "Update" }}
+        </h1>
+
+        <form>
+            <div class="field">
+                <label class="label">Title</label>
+                <div class="control">
+                    <input class="input" type="text" v-model="vm.title" placeholder="Title">
+                </div>
+                <p class="help is-danger">{{ vm.errors.title }}</p>
+            </div>
+
+            <div class="field">
+                <label class="label">Description</label>
+                <div class="control">
+                    <textarea class="textarea" v-model="vm.description" placeholder="description"></textarea>
+                </div>
+                <p class="help is-danger">{{ vm.errors.description }}</p>
+            </div>
+
+            <div class="field is-grouped">
+                <div class="control">
+                    <button class="button is-link" v-on:click.prevent="vm.save" v-bind:disabled="vm.hasErrors">Save</button>
+                </div>
+                <div class="control">
+                    <router-link class="button is-text" to="/todos">Cancel</router-link>
+                </div>
+            </div>
+
+            <p class="help is-danger" v-show="vm.hasErrors">Please fix all errors</p>
+        </form>
+    </div>
+</template>

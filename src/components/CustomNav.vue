@@ -21,9 +21,16 @@ const isMenuActive = ref(false);
                 <RouterLink :to="Routes.listTodos" class="navbar-item">
                     All Todos
                 </RouterLink>
+                <RouterLink :to=Routes.listTodoVm class="navbar-item">
+                    All Todos VM
+                </RouterLink>
 
                 <RouterLink :to=Routes.manageTodo class="navbar-item">
                     Create Todo
+                </RouterLink>
+
+                <RouterLink :to=Routes.manageTodoVm class="navbar-item">
+                    Create Todo Vm
                 </RouterLink>
             </div>
         </div>

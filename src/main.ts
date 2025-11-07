@@ -1,11 +1,15 @@
 import { createApp } from 'vue'
 import App from './App.vue'
-import router from './router'
+import { router } from './router'
 import { Container, type ComponentInstaller, type Registry } from '@nivinjoseph/n-ject'
 import { given } from '@nivinjoseph/n-defensive'
 import { MockTodoService } from './sdk/services/todo-service/mock-todo-service'
 import { LocalPaxManagementService } from './sdk/services/pax-management-service/local-pax-management-service'
 import { InjectionSymbols } from './injection-symbols'
+import { ListTodosViewModel } from './pages/todos/todo-list-view-model'
+import "@nivinjoseph/n-ext";
+import { ManageTodoViewModel } from './pages/manage-todos/manage-todo-view-model'
+import { DefaultNavigationService } from './legacy/default-navigation-service'
 
 
 
@@ -17,7 +21,13 @@ class Installer implements ComponentInstaller
 
         registry
             .registerSingleton("TodoService", MockTodoService)
-            .registerSingleton("PaxManagementService", LocalPaxManagementService); // installing dependencies, usually used by VMs
+            .registerSingleton("PaxManagementService", LocalPaxManagementService)
+
+            .registerTransient("ListTodosViewModel", ListTodosViewModel)
+            .registerTransient("ManageTodoViewModel", ManageTodoViewModel)
+
+            .registerInstance("NavigationService", new DefaultNavigationService(router))
+            ; // installing dependencies, usually used by VMs
 
 
         // Types of dependencies:

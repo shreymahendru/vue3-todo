@@ -1,3 +1,4 @@
+import { Delay } from "@nivinjoseph/n-util";
 import type { Todo } from "./todo";
 import { given } from "@nivinjoseph/n-defensive";
 
@@ -47,6 +48,7 @@ export class MockTodoProxy implements Todo
     {
         given(this, "this").ensure(t => !t._isCompleted, "completing Todo that is already complete");
 
+        await Delay.seconds(1);
         this._isCompleted = true;
     }
 
